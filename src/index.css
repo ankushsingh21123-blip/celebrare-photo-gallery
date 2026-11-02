@@ -1,0 +1,49 @@
+/* Tailwind CSS v4 — single @import replaces the old @tailwind directives */
+@import "tailwindcss";
+
+/* ─── Custom design tokens ─────────────────────────────────────────────────── */
+/* Warm paper background + dark ink — no purple/blue gradients */
+@theme {
+  --color-paper: #f5f0e8;
+  --color-paper-dark: #ede8dc;
+  --color-ink: #1a1612;
+  --color-ink-muted: #5a4f42;
+  --color-red-heart: #c0392b;
+  --font-serif: "Lora", "Georgia", serif;
+  --font-sans: "Inter", system-ui, sans-serif;
+}
+
+/* ─── Base styles ────────────────────────────────────────────────────────── */
+body {
+  background-color: var(--color-paper);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+}
+
+/* Staggered fade-in for photo cards — restrained, not bouncy */
+@keyframes fadeSlideIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.card-enter {
+  animation: fadeSlideIn 0.35s ease both;
+}
+
+/* Heart "pop" when it fills — small scale pulse, not bouncy */
+@keyframes heartPop {
+  0%   { transform: scale(1); }
+  40%  { transform: scale(1.3); }
+  70%  { transform: scale(0.9); }
+  100% { transform: scale(1); }
+}
+
+.heart-pop {
+  animation: heartPop 0.3s ease;
+}
