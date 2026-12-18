@@ -1,40 +1,47 @@
-import { useReducer, useCallback, useMemo, useEffect, useState } from 'react';
+import { useReducer, useCallback, useMemo, useEffect, useState, useRef } from 'react';
 import { useFetchPhotos } from '../hooks/useFetchPhotos';
 import { favouritesReducer } from '../favouritesReducer';
 import SearchBar from './SearchBar';
 import PhotoCard from './PhotoCard';
 
 const STORAGE_KEY = 'photo-gallery-favourites';
+function readFavourites() {
+  try {
+    const ids = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+    if (Array.isArray(ids)) {
+      return favouritesReducer({}, {
+        type: 'INIT',
+        ids: ids.filter(id => typeof id === 'string' || Number.isInteger(id)),
+      });
+    }
+  } catch {
+    // Restricted storage and malformed data should not block the gallery.
+  }
+  return {};
+}
+
 export default function Gallery() {
   const { photos, loading, error, retry } = useFetchPhotos();
-  const [favourites, dispatch] = useReducer(favouritesReducer, {});
+  const [favourites, dispatch] = useReducer(favouritesReducer, null, readFavourites);
+  const [unsaved, setUnsaved] = useState(false);
+  const pendingSave = useRef(false);
+
+  function toggleFavourite(id) {
+    pendingSave.current = true;
+    dispatch({ type: 'TOGGLE', id });
+  }
 
   useEffect(() => {
-    if (photos.length === 0) return;
+    if (!pendingSave.current) return;
+    pendingSave.current = false;
     try {
-      const saved = localStorage.getItem(STORAGE_KEY);
-      if (saved) {
-        const ids = JSON.parse(saved);
-        if (Array.isArray(ids) && ids.length > 0) {
-          dispatch({ type: 'INIT', ids });
-        }
-      }
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(Object.keys(favourites)));
+      setUnsaved(false);
     } catch {
-      
-    }
-  }, [photos]);
-
-  
-  useEffect(() => {
-    const ids = Object.keys(favourites);
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(ids));
-    } catch {
-     
+      setUnsaved(true);
     }
   }, [favourites]);
 
-  
   const [query, setQuery] = useState('');
 
   const handleSearch = useCallback((value) => {
@@ -50,7 +57,6 @@ export default function Gallery() {
     );
   }, [photos, query]);
 
-  
 
   if (loading) {
     return (
@@ -97,7 +103,11 @@ export default function Gallery() {
   return (
     <section>
       <SearchBar value={query} onSearch={handleSearch} />
-
+      {unsaved && (
+        <p role="status" className="mb-6 text-center text-sm">
+          Favourites changed in this tab only. Your browser could not save them.
+        </p>
+      )}
 
       {filteredPhotos.length === 0 ? (
         <p
@@ -114,7 +124,7 @@ export default function Gallery() {
               key={photo.id}
               photo={photo}
               isFavourited={Boolean(favourites[photo.id])}
-              onToggle={(id) => dispatch({ type: 'TOGGLE', id })}
+              onToggle={toggleFavourite}
               style={{
    
                 animationDelay: `${Math.min(index, 10) * 40}ms`,

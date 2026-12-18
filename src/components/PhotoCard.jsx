@@ -46,7 +46,7 @@ export default function PhotoCard({ photo, isFavourited, onToggle, style }) {
       </div>
 
       {/* Card footer: author name + heart button */}
-      <div className="flex items-center justify-between px-3 py-3">
+      <div className="flex items-center justify-between pl-3 pr-1 py-1">
         <p
           className="text-sm truncate pr-2 leading-tight"
           style={{ color: 'var(--color-ink-muted)', fontFamily: 'var(--font-sans)' }}
@@ -65,7 +65,7 @@ export default function PhotoCard({ photo, isFavourited, onToggle, style }) {
               ? `Remove ${photo.author} from favourites`
               : `Add ${photo.author} to favourites`
           }
-          className="flex-shrink-0 p-1 rounded transition-opacity duration-150 hover:opacity-70 focus-visible:outline-2 focus-visible:outline-offset-2"
+          className="flex-shrink-0 p-3 rounded transition-opacity duration-150 hover:opacity-70 focus-visible:outline-2 focus-visible:outline-offset-2"
           style={{ outlineColor: 'var(--color-ink)' }}
           // Remove the pop class once the animation is done so it can fire again
           onAnimationEnd={() => setPopping(false)}

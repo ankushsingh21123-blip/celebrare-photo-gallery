@@ -1,5 +1,7 @@
 /* Tailwind CSS v4 — single @import replaces the old @tailwind directives */
-@import "tailwindcss";
+@import "tailwindcss" source(none);
+@source "./**/*.jsx";
+@source "../index.html";
 
 /* ─── Custom design tokens ─────────────────────────────────────────────────── */
 /* Warm paper background + dark ink — no purple/blue gradients */
@@ -46,4 +48,9 @@ body {
 
 .heart-pop {
   animation: heartPop 0.3s ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card-enter, .heart-pop { animation: none; }
+  .card-enter img { transition: none; transform: none; }
 }

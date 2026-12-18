@@ -8,7 +8,7 @@ export default function App() {
       {/* Page header */}
       <header className="mb-12 text-center">
         <h1
-          className="text-5xl sm:text-6xl font-normal leading-tight mb-3"
+          className="text-[min(3rem,12vw)] sm:text-6xl font-normal leading-tight mb-3"
           style={{ fontFamily: 'var(--font-serif)', color: 'var(--color-ink)' }}
         >
           Photographs

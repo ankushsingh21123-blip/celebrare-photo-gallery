@@ -57,9 +57,7 @@ The state shape is a plain object used as a set (`{ "3": true, "12": true }`). T
 
 **`useCallback` on `handleSearch`**
 
-`handleSearch` is passed as a prop to `SearchBar`. Without `useCallback`, React creates a brand-new function object on every render of `Gallery`. When React sees a prop change (even if the function does the same thing), `SearchBar` re-renders. `useCallback` memoises the function reference so the same object is passed to `SearchBar` every time — `SearchBar` only re-renders when the user actually types, not when `Gallery` re-renders for unrelated reasons (like a heart click).
-
-Without it: every heart click re-renders `SearchBar` for no reason. With 30 cards this is fast, but it's still wasted work and demonstrates poor understanding of React rendering.
+`useCallback` keeps the handler reference stable when the parent renders. The current search component still renders with its parent because it is not memoized.
 
 **`useMemo` on `filteredPhotos`**
 
@@ -71,7 +69,7 @@ Without it: the filter runs on every favourite toggle, every time. With 30 photo
 
 ### (c) What `useFetchPhotos` returns, and what happens if the API fails
 
-The hook returns three values:
+The hook returns four values:
 
 | Return | Type | Meaning |
 |--------|------|---------|
@@ -86,11 +84,15 @@ The hook returns three values:
 
 ### (d) The hardest part of the build and how it was solved
 
-**Hardest part: making favourites persist across refreshes without a race condition.**
+The original first render wrote an empty list before the photos arrived. On the next load the previous favourites had already disappeared. The reducer now reads saved IDs during initialization, independently of the network. Only a heart toggle schedules a write. Failed requests and retries leave saved IDs alone. If storage is blocked, a status message explains that changes are temporary.
 
-The challenge: `useFetchPhotos` is async, so `photos` is an empty array on the first render. If you try to `INIT` favourites from `localStorage` on mount (before photos arrive), you're loading IDs that reference photos not yet fetched. When photos arrive and Gallery re-renders, the reducer state is already populated — but you need the INIT to happen *after* photos land.
+### Browser regression check
 
-**Solution:** the `useEffect` that dispatches `INIT` depends on `[photos]`. It does nothing if `photos.length === 0`, and only loads from storage once photos arrive. This guarantees the ids in the favourites set always correspond to photos that are actually rendered. A second `useEffect` watches `[favourites]` and writes to localStorage every time the set changes, so toggles are saved immediately.
+Run `npm run build`, then `python tests/gallery.py` with Python Playwright and Chrome installed. Local fixtures exercise keyboard search and toggling, a failed reload, a retry and persistence after removal at 320, 390 and 1280 pixels. The test makes no requests to Picsum.
+
+### Publish to GitHub Pages
+
+Run `npm run build:pages` to regenerate the static files in `docs/`. Commit that output and serve the `master` branch's `/docs` folder on GitHub Pages. The production bundle uses relative URLs. Photo metadata and images still load from Picsum, so viewing the live collection requires a network connection.
 
 ---
 
